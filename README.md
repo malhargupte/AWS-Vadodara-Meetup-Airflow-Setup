@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Airflow on your laptop: Apache Airflow 3, Docker Desktop, Windows" width="100%">
+  <img src="banner.png" alt="Airflow on your laptop: Apache Airflow 3, Docker Desktop, Windows" width="100%">
 </p>
 
 <p align="center">
