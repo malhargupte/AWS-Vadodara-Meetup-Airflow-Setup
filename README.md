@@ -18,7 +18,7 @@
 
 ---
 
-## 🚀 Setup on Windows
+##  Setup on Windows
 
 ### 1. Install the prerequisites
 
