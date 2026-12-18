@@ -3,7 +3,10 @@ from airflow.sdk import dag, task
 kettle = []
 
 
-@dag(schedule=None)
+@dag(
+    schedule=None,
+    dag_id="broken_dag"
+)
 def make_chai_broken():
 
     @task
