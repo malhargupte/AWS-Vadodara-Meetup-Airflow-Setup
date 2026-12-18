@@ -6,17 +6,17 @@ Kettle & Co.: the daily pipeline on Amazon MWAA.
 3. send_email:    email the owner today's sales per outlet
 """
 
-import csv
 import io
 
+import pandas as pd
 import pendulum
 from airflow.providers.amazon.aws.hooks.s3 import S3Hook
 from airflow.providers.amazon.aws.sensors.s3 import S3KeySensor
 from airflow.providers.smtp.operators.smtp import EmailOperator
 from airflow.sdk import dag, task
 
-BUCKET = "your-data-bucket"      # the bucket with unclean/ and clean/
-OWNER = "owner@example.com"     # who gets the daily email
+BUCKET = "test-bucket-132251880833-us-east-1-an"
+OWNER = "ms.chaiwal.baroda@gmail.com"
 
 
 @dag(
@@ -39,30 +39,16 @@ def kettle_and_co():
     @task
     def clean_orders(ds=None):
         s3 = S3Hook()
-        text = s3.read_key(f"unclean/orders_{ds}.csv", BUCKET)
+        df = pd.read_csv(io.StringIO(s3.read_key(f"unclean/orders_{ds}.csv", BUCKET)))
 
-        clean = []
-        for row in csv.DictReader(io.StringIO(text)):
-            if "" in row.values():      # rows with missing values
-                continue
-            if int(row["qty"]) <= 0:    # negative quantities
-                continue
-            if row in clean:            # orders entered twice
-                continue
-            clean.append(row)
+        df = df.dropna()            # rows with missing values
+        df = df.drop_duplicates()   # orders entered twice
+        df = df[df["qty"] > 0]      # negative quantities
 
-        out = io.StringIO()
-        writer = csv.DictWriter(out, fieldnames=clean[0].keys())
-        writer.writeheader()
-        writer.writerows(clean)
-        s3.load_string(out.getvalue(), f"clean/orders_{ds}.csv", BUCKET, replace=True)
+        s3.load_string(df.to_csv(index=False), f"clean/orders_{ds}.csv", BUCKET, replace=True)
 
         # Sales per outlet, as a table for the email
-        sales = {}
-        for row in clean:
-            sales[row["outlet"]] = sales.get(row["outlet"], 0) + int(row["amount"])
-        rows = "".join(f"<tr><td>{outlet}</td><td>₹{total:,}</td></tr>" for outlet, total in sales.items())
-        return f"<table border='1'><tr><th>Outlet</th><th>Sales</th></tr>{rows}</table>"
+        return df.groupby("outlet")["amount"].sum().to_frame("sales").to_html()
 
     # 3. Email the table to the owner, through Gmail (the smtp_default connection)
     send_email = EmailOperator(
