@@ -15,8 +15,8 @@ from airflow.providers.amazon.aws.sensors.s3 import S3KeySensor
 from airflow.providers.smtp.operators.smtp import EmailOperator
 from airflow.sdk import dag, task
 
-BUCKET = "test-bucket-132251880833-us-east-1-an"
-OWNER = "ms.chaiwal.baroda@gmail.com"
+BUCKET = "[BUCKET NAME]"
+OWNER = "[Receiver's email]"
 
 
 @dag(
