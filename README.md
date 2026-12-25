@@ -13,12 +13,17 @@
   <b><i>“Airflow: Connecting the Pieces of a Data Pipeline”</i></b> · AWS User Group Vadodara · 19 Dec 2026
 </p>
 
-> [!NOTE]
-> Slides from the talk will be added here after the session.
+## What's inside
+
+| File | What it does |
+|---|---|
+| [`make_chai.py`](make_chai.py) | Your first DAG: four tasks that make a cup of chai |
+| [`broken_dag.py`](broken_dag.py) | Fails on purpose, to show why tasks need XCom to share data |
+| [`mwaa/`](mwaa/) | Kettle & Co.'s nightly sales pipeline on Amazon MWAA, with setup steps |
 
 ---
 
-##  Setup on Windows
+## Setup on Windows
 
 ### 1. Install the prerequisites
 
